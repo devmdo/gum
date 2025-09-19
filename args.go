@@ -13,6 +13,10 @@ type Args struct {
 	raw        *string
 }
 
+func (a *Args) Len() int {
+	return len(a.positional)
+}
+
 // Arg returns the positional argument at the given index.
 // It returns an empty string if the index is out of bounds.
 func (a *Args) Arg(index int) string {

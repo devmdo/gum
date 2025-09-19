@@ -39,7 +39,6 @@ _cli_zsh_completion
 
 // provideCompletions is the internal engine for shell completion.
 // It parses the arguments provided by the shell and prints possible completions.
-// provideCompletions is the internal engine for shell completion.
 func (c *Command) provideCompletions(args []string) {
 	currentCmd := c
 	// Traverse to the current command context, but don't consume the last arg.

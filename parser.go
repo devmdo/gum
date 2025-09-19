@@ -15,6 +15,21 @@ func (c *Command) Parse(osArgs []string) error {
 		c.Option("--version", "Print version information and exit")
 	}
 
+	if c.findOption("--help") == nil {
+		c.Option("--help, -h", "Print usage")
+	}
+
+	if c.commands["completion"] == nil {
+		c.Command("completion").
+			Description("Generate shell completion script").
+			Arg("shell", "The shell to generate for (bash or zsh)").
+			Action(func(args *Args) error {
+				shell := args.Arg(0)
+				c.PrintCompletionScript(shell)
+				return nil
+			})
+	}
+
 	// Handle the special shell completion call first.
 	if len(osArgs) > 0 && osArgs[0] == "__complete" {
 		if _, overridden := c.commands["__complete"]; !overridden {
@@ -53,9 +68,6 @@ func (c *Command) Parse(osArgs []string) error {
 					if opt == nil {
 						return &ErrUnknownFlag{Name: name}
 					}
-					if opt.TakesValue {
-						return &ErrMissingValue{Name: name}
-					}
 					parsedArgs.addOption(opt, "true")
 				}
 				i++
@@ -71,18 +83,14 @@ func (c *Command) Parse(osArgs []string) error {
 			if opt == nil {
 				return &ErrUnknownFlag{Name: name}
 			}
-			if opt.TakesValue {
-				if value == "" {
-					if i+1 < len(osArgs) && !strings.HasPrefix(osArgs[i+1], "-") {
-						value, i = osArgs[i+1], i+1
-					} else {
-						return &ErrMissingValue{Name: name}
-					}
+			if value == "" {
+				if i+1 < len(osArgs) && !strings.HasPrefix(osArgs[i+1], "-") {
+					value, i = osArgs[i+1], i+1
+				} else {
+					value = "true"
 				}
-				parsedArgs.addOption(opt, value)
-			} else {
-				parsedArgs.addOption(opt, "true")
 			}
+			parsedArgs.addOption(opt, value)
 			i++
 			continue
 		}

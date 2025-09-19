@@ -150,7 +150,7 @@ func main() {
     app.Option("-v, --verbose", "Enable verbose output")
 
     // Flag that takes a value
-    app.Option("-o, --output <file>", "Specify output file")
+    app.Option("-o, --output", "Specify output file")
 
     // Flag with a default value
     app.Option("--port", "The port to listen on", "8080")
@@ -159,7 +159,6 @@ func main() {
     *   `--flag value`
     *   `--flag=value`
     *   `-f value`
-    *   `-fvalue` (for flags that take a value)
     *   `-abc` (for combined boolean flags)
 
 ### 3. Actions and Accessing Values
@@ -171,6 +170,8 @@ app.Command("commit").
     Option("-m, --message", "The commit message").
     Option("-a, --all", "Stage all changed files").
     Action(func(args *gum.Args) error {
+        // BTW you can count args by args.Len()
+
         // Check for boolean flag
         if args.Bool("all") {
             fmt.Println("Staging all files...")
@@ -198,23 +199,7 @@ app.Command("commit").
     })
 ```
 
-### 4. Middleware with `UnsureAction`
-
-For advanced cases like logging, metrics, or authentication that should run *before* a subcommand without stopping it, use `.UnsureAction()`. If it returns `false`, `gum` will continue parsing to find and run a subcommand.
-
-```go
-// This action will run for `app metrics ...` and then
-// allow the subcommand's action to run as well.
-app.Command("metrics").
-    UnsureAction(func(args *gum.Args) (bool, error) {
-        fmt.Println("Metrics middleware: Action started...")
-        
-        // Return `false` to continue execution
-        return false, nil 
-    })
-```
-
-### 5. Automatic Help Text
+### 4. Automatic Help Text
 
 `gum` generates beautiful and useful help text automatically. Simply run your command with `--help` or provide no action for a command that has subcommands.
 
@@ -244,25 +229,12 @@ EXAMPLE:
   test-cli clone my-repo --branch dev
 ```
 
-### 6. Shell Completion
+### 5. Automatic Shell Completion
 
-Provide a first-class user experience by adding shell completion for `bash` and `zsh`.
+Provides a first-class user experience by adding shell completion for `bash` and `zsh`.
 
-First, define a `completion` command that prints the script.
+Your users can enable it with a simple command:
 
-```go
-// In your main function:
-app.Command("completion").
-    Description("Generate shell completion script").
-    Arg("shell", "The shell to generate for (bash or zsh)").
-    Action(func(args *gum.Args) error {
-        shell := args.Arg(0)
-        app.PrintCompletionScript(shell)
-        return nil
-    })
-```
-
-Your users can then enable it with a simple command:
 **Bash:**
 ```bash
 eval "$(your-app completion bash)"

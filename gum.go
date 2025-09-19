@@ -136,9 +136,6 @@ func (c *Command) Option(names, description string, defaultValue ...string) *Com
 	opt := &Option{
 		Names:       nameSlice,
 		Description: description,
-		// An option takes a value if a default value is provided (even an empty string).
-		// Otherwise, it's a boolean flag.
-		TakesValue: len(defaultValue) > 0,
 	}
 
 	if len(defaultValue) > 0 {

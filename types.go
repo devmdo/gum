@@ -16,10 +16,6 @@ type Option struct {
 
 	// DefaultValue, if not nil, is the value used if the flag is not provided.
 	DefaultValue *string
-
-	// TakesValue is true if the option requires an argument (e.g., --file <path>).
-	// If false, it's a simple boolean flag (e.g., --verbose).
-	TakesValue bool
 }
 
 // ArgDef defines a positional argument for documentation in the help text.
